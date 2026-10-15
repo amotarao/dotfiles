@@ -64,17 +64,6 @@ cd は worktree の切り替え時以外は基本利用しないこと
 
 - worktree のディレクトリに移動する際に利用する `cd` を、他のコマンドと同時に (`&&` や `||`) 実行すること
 
-### PR や Issues の本文を作成/更新する場合
-
-`--body "$(cat <<'EOF' ... EOF)"` のヒアドキュメント形式は使用禁止  
-追加の承認を求められることが多いため  
-代わりに以下の手順で本文を渡すこと:
-
-1. `Write` ツールで一時ファイルに本文を作成
-2. `--body-file <パス>` オプションで渡す
-
-対象コマンド: `gh pr create`, `gh pr edit`, `gh issue create`, `gh issue edit`, `gh issue comment`, `gh pr comment`, `gh pr review` 等の、ファイルパスを渡せるコマンド
-
 ### コミット
 
 常に変更ファイルを確認したのちのコミットすること  
