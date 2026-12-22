@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
 # Launch a Claude Code session in a new cmux workspace to work on an issue in a worktree.
 #
-# Usage: launch.sh [--base BRANCH --after ISSUE] [--next ISSUE[,ISSUE...]] <ISSUE_ID> [EXTRA_CONTEXT_FILE]
+# Usage: launch.sh [--repo DIR] [--cwd DIR] [--base BRANCH --after ISSUE] [--next ISSUE[,ISSUE...]] <ISSUE_ID> [EXTRA_CONTEXT_FILE]
 #   ISSUE_ID            e.g. ABC-105
 #   EXTRA_CONTEXT_FILE  optional markdown appended to the prompt (background, clarified intent, ...)
 #                       If omitted with --base, the latest .local/*_<issue>-session/context.md is used when present.
+#   --repo DIR          repository to work on (default: the repository of the current directory)
+#   --cwd DIR           directory the session starts in (default: the main directory of the repository),
+#                       e.g. a parent workspace that holds several repositories
 #   --base BRANCH       stack on BRANCH instead of the default branch (worktree base and PR base)
 #   --after ISSUE       the issue whose PR is BRANCH (only used in the prompt text)
 #   --next ISSUES       issues to launch in order after this one opens its PR, each stacked on the previous
 #
 # Can be run from the main repository directory or from any of its worktrees;
-# the session always starts in the main repository directory.
+# the session starts in the main repository directory unless --cwd is given.
 set -euo pipefail
 
-usage="usage: launch.sh [--base BRANCH --after ISSUE] [--next ISSUE[,ISSUE...]] <ISSUE_ID> [EXTRA_CONTEXT_FILE]"
+usage="usage: launch.sh [--repo DIR] [--cwd DIR] [--base BRANCH --after ISSUE] [--next ISSUE[,ISSUE...]] <ISSUE_ID> [EXTRA_CONTEXT_FILE]"
+repo_arg="."
+cwd=""
 base=""
 after=""
 next=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --repo) repo_arg="${2:?$usage}"; shift 2 ;;
+    --cwd) cwd="${2:?$usage}"; shift 2 ;;
     --base) base="${2:?$usage}"; shift 2 ;;
     --after) after="${2:?$usage}"; shift 2 ;;
     --next) next="${2:?$usage}"; shift 2 ;;
@@ -32,7 +39,8 @@ extra="${2:-}"
 lower="$(printf %s "$issue" | tr "[:upper:]" "[:lower:]")"
 
 # The main repository, even when called from a worktree (the previous session in a stack runs in one).
-repo="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+repo="$(dirname "$(cd "$repo_arg" && git rev-parse --path-format=absolute --git-common-dir)")"
+if [[ -n "$cwd" ]]; then cwd="$(cd "$cwd" && pwd -P)"; else cwd="$repo"; fi
 dir="$repo/.local/$(date +%Y-%m-%d)_${lower}-session"
 mkdir -p "$dir"
 prompt="$dir/prompt.md"
@@ -58,11 +66,21 @@ Linear の ${issue} を worktree で作業して PR を作成して。
 - ${base_line}
 EOF
 
+if [[ "$cwd" != "$repo" ]]; then
+  cat >> "$prompt" <<EOF
+- 作業対象のリポジトリは \`${repo}\`。このセッションの起動ディレクトリとは別なので、次を守ること
+  - 着手前にそのリポジトリの CLAUDE.md / AGENTS.md を読み、ルールに従う
+  - git 操作はそのリポジトリの中で行い、worktree もそのリポジトリの \`.local/worktree\` に作る (起動ディレクトリのリポジトリには作らない)
+EOF
+fi
+
 if [[ -n "$next" ]]; then
   first="${next%%,*}"
   rest=""
   [[ "$next" == *,* ]] && rest="${next#*,}"
-  cmd="~/.claude/skills/cmux-issue-session/scripts/launch.sh --base <この作業のブランチ名> --after ${issue}"
+  cmd="~/.claude/skills/cmux-issue-session/scripts/launch.sh"
+  [[ "$cwd" != "$repo" ]] && cmd="$cmd --repo '${repo}' --cwd '${cwd}'"
+  cmd="$cmd --base <この作業のブランチ名> --after ${issue}"
   [[ -n "$rest" ]] && cmd="$cmd --next ${rest}"
   cmd="$cmd ${first}"
   cat >> "$prompt" <<EOF
@@ -87,9 +105,9 @@ if [[ -n "$extra" ]]; then
 fi
 
 # Pass the prompt via a file: non-ASCII text given directly to --command gets garbled.
-rel="${prompt#"$repo"/}"
+rel="${prompt#"$cwd"/}"
 CMUX_QUIET=1 cmux new-workspace \
   --name "$issue" \
-  --cwd "$repo" \
+  --cwd "$cwd" \
   --focus false \
   --command "claude \"\$(cat '$rel')\""
