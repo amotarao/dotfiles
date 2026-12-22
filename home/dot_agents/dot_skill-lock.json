@@ -1,42 +1,43 @@
 {
-  "version": 3,
-  "skills": {
-    "cmux": {
-      "source": "manaflow-ai/cmux",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/manaflow-ai/cmux.git",
-      "skillPath": "skills/cmux/SKILL.md",
-      "skillFolderHash": "a6a03464c5e2e21a0c91401e02f4ce9e1cf24486",
-      "installedAt": "2026-04-17T13:38:47.882Z",
-      "updatedAt": "2026-10-04T07:05:25.768Z"
-    },
-    "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
-      "installedAt": "2026-06-30T10:35:26.774Z",
-      "updatedAt": "2026-10-04T07:05:27.834Z"
-    }
-  },
   "dismissed": {
     "findSkillsPrompt": true
   },
   "lastSelectedAgents": [
     "amp",
-    "antigravity",
-    "antigravity-cli",
     "cline",
     "codex",
     "cursor",
-    "deepagents",
+    "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
+    "kilo",
     "kimi-code-cli",
     "opencode",
+    "pi",
     "warp",
     "zed",
     "claude-code"
-  ]
+  ],
+  "skills": {
+    "cmux": {
+      "installedAt": "2026-04-17T13:38:47.882Z",
+      "skillFolderHash": "a6a03464c5e2e21a0c91401e02f4ce9e1cf24486",
+      "skillPath": "skills/cmux/SKILL.md",
+      "source": "manaflow-ai/cmux",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/manaflow-ai/cmux.git",
+      "updatedAt": "2026-10-04T07:05:25.768Z"
+    },
+    "grill-me": {
+      "installedAt": "2026-06-30T10:35:26.774Z",
+      "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-10-04T07:05:27.834Z"
+    }
+  },
+  "version": 3
 }

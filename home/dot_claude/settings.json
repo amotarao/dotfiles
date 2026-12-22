@@ -73,7 +73,8 @@
   "effortLevel": "high",
   "promptSuggestionEnabled": false,
   "skipDangerousModePermissionPrompt": true,
+  "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "switchModelsOnFlag": false
+  "skipWorkflowUsageWarning": true
 }
